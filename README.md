@@ -1,3 +1,93 @@
+# InfoHub — ByteXL Coding Challenge
+
+Small full-stack single-page app that brings together three utilities:
+
+- Real-time Weather (via OpenWeatherMap)
+- Currency Converter (INR → USD / EUR using exchangerate.host)
+- Motivational Quote Generator (local quotes)
+
+This repo contains a React client (Create React App) and a Node/Express backend in `server/` that exposes three endpoints under `/api`.
+
+## Quick start (local)
+
+1. Install dependencies for server and client.
+
+```powershell
+cd C:\Users\jakku\infohub-challenge\server
+npm install
+cd ..
+npm install
+```
+
+2. Configure OpenWeather API key for the server.
+
+```powershell
+cd C:\Users\jakku\infohub-challenge\server
+copy .env.example .env
+# Then open .env and set OPENWEATHER_API_KEY=your_key_here
+```
+
+3. Start the backend, then the frontend (order matters because CRA proxies /api to the server):
+
+```powershell
+# Terminal 1 - start server
+cd C:\Users\jakku\infohub-challenge\server
+npm start
+
+# Terminal 2 - start client
+cd C:\Users\jakku\infohub-challenge
+npm start
+```
+
+4. Open http://localhost:3000 in the browser. Use the tabs to switch between Weather, Currency, and Quotes. Weather uses the server to call OpenWeatherMap.
+
+## Project structure
+
+- `server/` — Node/Express backend
+  - `server.js` — main server file (endpoints: `/api/quote`, `/api/weather`, `/api/currency`)
+  - `.env.example` — example env (put API key in `.env`)
+
+- `src/` — React client
+  - `src/components/WeatherModule.jsx`
+  - `src/components/CurrencyConverter.jsx`
+  - `src/components/QuoteGenerator.jsx`
+  - `src/App.js` — tabbed SPA shell
+
+## Deployment notes
+
+Two simple deployment patterns:
+
+Option A — Deploy frontend and backend separately
+- Deploy the React app to Vercel, Netlify, or GitHub Pages (build static files).
+- Deploy the `server/` to Render, Heroku, Railway, or any Node host (ensure environment variable `OPENWEATHER_API_KEY` is set).
+- Configure the frontend to call the production server URL (set REACT_APP_API_URL or use proxy during dev).
+
+Option B — Deploy as a single repo with serverless functions
+- Move server endpoints into a serverless function folder (e.g., `api/`) for Vercel/Netlify functions. Vercel will automatically route `/api/*` to serverless functions.
+- Adjust the code as necessary to use serverless function handlers (this repo currently uses a standalone Express server).
+
+### Vercel deployment (recommended approaches)
+
+Option 1 — Separate deployments (quick)
+- Deploy the React app on Vercel as a static build (project root or a `client/` subfolder). Build command: `npm run build`. Output directory: `build`.
+- Deploy the Express `server/` to Railway, Render, Heroku, or any Node host. Set the environment variable `OPENWEATHER_API_KEY` on the host.
+- Point your frontend API calls to the deployed server URL (set REACT_APP_API_BASE or update fetch paths).
+
+Option 2 — Single repo on Vercel using Serverless functions (no separate server)
+- Move the endpoint logic into Vercel serverless functions under an `/api` directory (for example: `api/weather.js`, `api/currency.js`, `api/quote.js`). Each file should export a handler `(req, res) => { ... }` and use serverless-compatible fetch/axios calls.
+- Remove or ignore `server/server.js` for the Vercel deployment; keep it for local/alternative deployments.
+- Set the OpenWeather API key in Vercel dashboard as an Environment Variable (e.g., OPENWEATHER_API_KEY).
+
+Notes:
+- Serverless functions have cold-starts and execution time limits; for free personal demos they're usually fine for simple APIs.
+- I can prepare Vercel-compatible `api/*.js` handlers for you if you want — say the word and I will convert the Express routes into serverless functions and add a `vercel.json` example.
+
+## Next improvements (suggested)
+- Add unit tests for server endpoints (Jest + supertest).
+- Replace local quotes with a real quotes API.
+- Add CI to run tests and linting.
+
+If you want, I can implement any of these next steps and prepare the Vercel deployment config.
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
